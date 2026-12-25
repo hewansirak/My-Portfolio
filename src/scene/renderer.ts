@@ -40,7 +40,12 @@ export type Picture = {
   ray: number;
   zone: Vec4;
   cap: number;
+  /** The point of light, where the pointer is. A tiny one is only a dot. */
   orb: number;
+  tiny: boolean;
+  spot: [number, number];
+  /** How bright the front of the sun is. */
+  dim: number;
   dots: Dots | null;
   t: number;
   fade: number;
@@ -524,6 +529,7 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
         uZz: Z,
         uDay: s.day,
         uGlow: s.glow,
+        uDim: s.dim,
         uNoon: s.noon,
         uT: s.t,
         uPage: s.even
@@ -604,8 +610,14 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
     }
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
     if (s.orb > 0.01) {
-      const r = 190;
-      select(P.orb, { uRes: [W, H], uBox: [s.at[0] - r, s.at[1] - r, r * 2, r * 2], uOrb: s.orb, uSize: r });
+      const r = s.tiny ? 40 : 190;
+      select(P.orb, {
+        uRes: [W, H],
+        uBox: [s.spot[0] - r, s.spot[1] - r, r * 2, r * 2],
+        uOrb: s.orb,
+        uSize: r,
+        uTiny: +s.tiny,
+      });
       quad();
     }
     if (s.dots && s.dots.n) {

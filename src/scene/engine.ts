@@ -232,7 +232,10 @@ export function createEngine(options: Options) {
       mx: cx,
       my: cy + (1 - up) * R * 1.05,
     };
-    const [x, y] = at;
+    // on the front page the light stands in a corner, then the pointer takes it along to the projects
+    const held = Math.max(noon, smooth(0.05, 0.5, s));
+    const x = lerp(0, at[0], held);
+    const y = lerp(narrow ? 0 : h, at[1], held);
     const lamp = reach(v, x, y, 3.3);
     const back = reach(v, x, y, -2.6);
     const day = 1 - smooth(0.05, 0.62, s);
@@ -253,17 +256,20 @@ export function createEngine(options: Options) {
       pa: place(i),
       pb: place(i + 1),
       day,
-      glow: day * smooth(0, 0.8, rise),
+      glow: 0.8 * day * smooth(0, 0.8, rise),
+      dim: 0.86,
       disc: [0, PLATE.y, PLATE.z, PLATE.r],
       high: [clamp(((x - cx) / R) * 0.22, -0.34, 0.34), clamp(((cy - y) / R) * 0.22, -0.34, 0.34)],
-      at,
+      at: [x, y],
       noon,
       even: !mouse.matches,
-      ray: 0.95 * smooth(0.3, 1, rise) * dusk,
+      ray: 0.62 * smooth(0.3, 1, rise) * dusk,
       zone,
       cap: 0.34,
-      orb: smooth(0.5, 1, rise) * dusk,
-      dots: noon < 0.5 ? dust : null,
+      orb: mouse.matches && light.seen > 0 ? smooth(0.5, 1, rise) * dusk : 0,
+      tiny: true,
+      spot: at,
+      dots: null,
       t: time,
       fade: lerp(smooth(0, 0.3, rise), 1, noon),
       me: {
@@ -320,6 +326,7 @@ export function createEngine(options: Options) {
       pb: [v.x, 0, 0, FLOWER.turn + sway + tilt[0] * 0.1],
       day: 0,
       glow: 0,
+      dim: 1,
       disc: [v.x, PLATE.y + low[1], PLATE.z, PLATE.r],
       high: [0, 0.2],
       at,
@@ -328,6 +335,8 @@ export function createEngine(options: Options) {
       zone,
       cap: 0.17,
       orb: 1,
+      tiny: false,
+      spot: at,
       dots: dust,
       t: time,
       fade: arrive,

@@ -7,7 +7,9 @@ precision highp float; precision highp int; precision highp sampler2D;
 `;
 const TOOLS = `
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+// whole numbers only, so neighbouring cells agree on every graphics card and no seams show
+float cell(ivec2 p){ uint x=uint(p.x)*1597334677u^uint(p.y)*3812015801u; x=(x^(x>>15u))*2246822519u; x=(x^(x>>13u))*3266489917u; return float((x^(x>>16u))>>8u)/16777215.; }
+float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); ivec2 k=ivec2(i); return mix(mix(cell(k),cell(k+ivec2(1,0)),f.x),mix(cell(k+ivec2(0,1)),cell(k+ivec2(1,1)),f.x),f.y); }
 vec4 put(float L,float hot,float pale){ return vec4(sqrt(clamp(L*.25,0.,1.))+(h21(gl_FragCoord.xy)-.5)/1023.,hot,pale,1.); }
 float get(float r){ return r*r*4.; }
 uniform vec4 uDisc; uniform vec2 uHigh;
@@ -59,7 +61,7 @@ export const VS_WALL =
   HEAD + `layout(location=0) in vec2 a; out vec2 s; void main(){ s=a*2.-1.; gl_Position=vec4(s,.99999,1.); }`;
 export const FS_WALL =
   HEAD +
-  `in vec2 s; out vec4 o; uniform vec4 uLens,uPage; uniform vec3 uX,uYy,uZz; uniform float uDay,uGlow,uNoon,uT;` +
+  `in vec2 s; out vec4 o; uniform vec4 uLens,uPage; uniform vec3 uX,uYy,uZz; uniform float uDay,uGlow,uNoon,uT,uDim;` +
   TOOLS +
   LIGHT +
   `
@@ -71,7 +73,7 @@ void main(){ vec3 d=uX*((s.x-uLens.z)/uLens.x)+uYy*((s.y-uLens.w)/uLens.y)-uZz; 
   float w=min(length(gl_FragCoord.xy-uPage.xy)*uPage.z+uPage.w,1.),noon=w<.26?mix(1.20,1.0,w/.26):w<.6?mix(1.0,.895,(w-.26)/.34):mix(.895,.76,(w-.6)/.4); noon-=.055*exp(-x/.16)*(1.-in_);
   float low=0.; if(in_>0.&&uDay<1.){ float grain=n2(P.xy*46.)*.6+n2(P.xy*113.)*.4,sh=shade(P,vec3(0.,0.,1.),1.); low=(.56+at*l.z*mix(.04,1.,sh)*1.62)*(.985+.03*grain); }
   float ring=(1.-uDay)*exp(-pow((R-r)/(px*1.7)-1.1,2.)),c=max(dot(q/max(r,1e-4),normalize(uL.xy-uDisc.xy+1e-4)),0.);
-  vec4 back=vec4(mix(dusk,noon,uNoon),0.,uNoon,0.),plate=vec4(mix(low,sunny(P.xy),uDay),uDay,1.-uDay,0.); vec4 k=mix(back,plate,in_); k=mix(k,vec4(.60+.42*c*c*c,.35,0.,0.),ring*in_*.92); o=put(k.x,k.y,k.z); }`;
+  vec4 back=vec4(mix(dusk,noon,uNoon),0.,uNoon,0.),plate=vec4(mix(low,sunny(P.xy)*uDim,uDay),uDay,1.-uDay,0.); vec4 k=mix(back,plate,in_); k=mix(k,vec4(.60+.42*c*c*c,.35,0.,0.),ring*in_*.92); o=put(k.x,k.y,k.z); }`;
 // far mountains in mist, like the edge of the Simien plateau
 export const VS_SKY =
   HEAD + `layout(location=0) in vec2 a; out vec2 s; void main(){ s=a*2.-1.; gl_Position=vec4(s,.99999,1.); }`;
@@ -141,7 +143,7 @@ void main(){ vec4 c=texture(uP,uv); if(c.a<.004) discard; vec3 n=normalize(textu
 // the point of light at the pointer
 export const FS_ORB =
   HEAD +
-  `in vec2 uv; out vec4 o; uniform float uOrb,uSize; void main(){ vec2 q=(uv*2.-1.)*uSize; float r=length(q),fall=1.-smoothstep(.62,1.,r/uSize); float w=exp(-r*r/16.)*1.0+.50*exp(-r*r/120.); vec3 c=vec3(1.,.97,.90)*w+vec3(1.,.765,.302)*(.34*exp(-r/17.)+.15*exp(-r/58.)); q=abs(q); c+=vec3(1.,.90,.66)*.42*(exp(-q.y*1.5)*exp(-q.x/15.)+exp(-q.x*1.5)*exp(-q.y/10.)); o=vec4(min(c*uOrb*fall,vec3(1.)),0.); }`;
+  `in vec2 uv; out vec4 o; uniform float uOrb,uSize,uTiny; void main(){ vec2 q=(uv*2.-1.)*uSize; float r=length(q),fall=1.-smoothstep(.62,1.,r/uSize); if(uTiny>.5){ o=vec4(vec3(1.,.97,.90)*(.85*exp(-r*r/3.6)+.09*exp(-r/7.))*uOrb*fall,0.); return; } float w=exp(-r*r/16.)*1.0+.50*exp(-r*r/120.); vec3 c=vec3(1.,.97,.90)*w+vec3(1.,.765,.302)*(.34*exp(-r/17.)+.15*exp(-r/58.)); q=abs(q); c+=vec3(1.,.90,.66)*.42*(exp(-q.y*1.5)*exp(-q.x/15.)+exp(-q.x*1.5)*exp(-q.y/10.)); o=vec4(min(c*uOrb*fall,vec3(1.)),0.); }`;
 export const VS_DOT =
   HEAD +
   `layout(location=0) in vec4 a; out float v; uniform vec2 uRes; uniform float uDpr; void main(){ gl_Position=vec4(a.x/uRes.x*2.-1.,1.-a.y/uRes.y*2.,0.,1.); gl_PointSize=max(a.z*uDpr,1.); v=a.w; }`;
