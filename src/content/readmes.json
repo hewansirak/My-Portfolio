@@ -1,0 +1,86 @@
+{
+  "hewansirak/brain-tumor-classification": {
+    "title": "Brain Tumor Classification using Neural Networks",
+    "about": "A sophisticated Streamlit web application for automated brain tumor classification from MRI scans using state-of-the-art deep learning techniques.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/codebase-rag": {
+    "title": "Codebase RAG",
+    "about": "Paste a GitHub URL, index it, and chat with the code. Every answer cites the exact file and line range it came from.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/cursor-clone": {
+    "title": "Judge0 IDE",
+    "about": "Judge0 IDE is a free and open-source online code editor that allows you to write and execute code from a rich set of languages.",
+    "live": "",
+    "picture": "https://raw.githubusercontent.com/hewansirak/Cursor-Clone/HEAD/.github/screenshot.png"
+  },
+  "hewansirak/customer-churn-prediction": {
+    "title": "",
+    "about": "Kaggle Dataset - https://www.kaggle.com/datasets/mathchi/churn-for-bank-customers Feature Engineering - https://www.geeksforgeeks.org/what-is-feature-engineering/ Classification Algos -…",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/discordish-clone": {
+    "title": "Discordish",
+    "about": "A real-time Discord-style chat app: friends, direct messages, and servers with channels, roles and invite codes. Built with Next.js, Convex and Clerk.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/do-vision-models-use-their-depth-efficiently": {
+    "title": "Do Vision Models Use Their Depth Efficiently?",
+    "about": "An empirical study of how 12-block Vision Transformers (mostly DeiT-small, plus many public checkpoints and small ViTs trained from scratch) use their depth.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/financial-market-anomaly-detection": {
+    "title": "",
+    "about": "A machine learning model to identify anomalies in financial markets based on real bloomberg data.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/llm_judge": {
+    "title": "LLM Judge Audit",
+    "about": "A small tool that measures how far an LLM-as-a-judge can be trusted.",
+    "live": "",
+    "picture": "https://raw.githubusercontent.com/hewansirak/LLM_Judge/HEAD/docs/fool-the-judge.jpg"
+  },
+  "hewansirak/pai-secret-santa": {
+    "title": "Will your Secret Santa need a redraw?",
+    "about": "My final project for Probability for AI (Stanford, Code in Place), December 2026.",
+    "live": "https://pai-secret-santa-9u13.vercel.app",
+    "picture": "https://raw.githubusercontent.com/hewansirak/PAI-Secret-Santa/HEAD/thumbnail/thumbnail.png"
+  },
+  "hewansirak/pr-reviewer": {
+    "title": "AI Review Agent",
+    "about": "This is a GitHub App that reviews pull requests and submits reviews with AI. As part of my week #4 Headstarter resident program, I got the chance to work on a Pull Request Review agent.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/pentagram": {
+    "title": "Pentagram",
+    "about": "Instagram, but every picture is generated from a text prompt. Stable Diffusion (SDXL-Turbo) on Modal serverless GPUs, a Next.js app on Vercel, and a persistent gallery.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/tutormate-bot": {
+    "title": "",
+    "about": "",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/dspace-aksp-upgrade": {
+    "title": "AKSP on DSpace 10.1",
+    "about": "Clean build of the African Union Knowledge Sharing Platform, running in Docker.",
+    "live": "",
+    "picture": ""
+  },
+  "hewansirak/match-finder": {
+    "title": "Match Finder",
+    "about": "A fun matchmaking web app that pairs users based on quiz answers and shared interests using a Supabase backend.",
+    "live": "",
+    "picture": ""
+  }
+}
