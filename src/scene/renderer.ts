@@ -44,8 +44,8 @@ export type Picture = {
   orb: number;
   tiny: boolean;
   spot: [number, number];
-  /** How bright the sun and its glow are. */
-  dim: number;
+  /** 0 leaves the sun a deep gold, 1 makes it and its glow pale. */
+  light: number;
   dots: Dots | null;
   t: number;
   fade: number;
@@ -586,7 +586,7 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
       uPond: pond ? 1 : 0,
       uZone: s.zone,
       uCap: s.cap,
-      uDim: s.dim,
+      uLight: s.light,
     });
     bind(P.last, 'uC', 0, main.t);
     bind(P.last, 'uG', 1, blurB.t);
