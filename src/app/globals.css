@@ -738,6 +738,25 @@ body:not([data-page]):has(.film.white) .top {
 #contact .go {
   font-size: clamp(17px, 1.3vw, 19px);
 }
+/* a single post gets the room of three */
+@media (min-width: 820px), (orientation: landscape) {
+  .three:has(> :only-child) {
+    display: block;
+  }
+  .three > :only-child a {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    gap: clamp(28px, 5vw, 90px);
+    align-items: center;
+  }
+  .three > :only-child .sheet {
+    margin: 0;
+  }
+  .three > :only-child b {
+    font-size: clamp(30px, 3.6vw, 56px);
+    line-height: 1.04;
+  }
+}
 #posts .go {
   margin-top: clamp(18px, 2vw, 30px);
 }
@@ -751,6 +770,9 @@ body:not([data-page]):has(.film.white) .top {
 .note {
   color: var(--soft);
   margin: clamp(10px, 1.2vw, 18px) 0 clamp(26px, 3.4vw, 50px);
+}
+.calm h1 + .posts {
+  margin-top: clamp(26px, 3vw, 46px);
 }
 .posts a {
   display: grid;

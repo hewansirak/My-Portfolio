@@ -117,7 +117,8 @@ export function readFeed(xml: string): Post[] {
       .pop()
       ?.toLowerCase()
       .replace(/[^a-z\d-]+/g, '-');
-    if (!slug) continue;
+    // Substack writes this one itself when a publication is made
+    if (!slug || (slug === 'coming-soon' && title === 'Coming soon')) continue;
     const about = decode(sanitizeHtml(String(item.description ?? ''), { allowedTags: [] })).trim();
     posts.push({
       slug,

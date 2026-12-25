@@ -195,9 +195,11 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
-            <p className="go">
-              <Link href="/blog">All posts</Link>
-            </p>
+            {posts.length > 1 && (
+              <p className="go">
+                <Link href="/blog">All posts</Link>
+              </p>
+            )}
           </section>
         )}
         <section id="contact">

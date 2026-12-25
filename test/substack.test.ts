@@ -42,6 +42,12 @@ describe('readFeed', () => {
     expect(readFeed(feed(''))).toEqual([]);
     expect(readFeed(feed('<item><title>No link</title></item>'))).toEqual([]);
   });
+  it('leaves out the post Substack writes for every new publication', () => {
+    const post = (slug: string, title: string) =>
+      `<item><title>${title}</title><link>https://a.substack.com/p/${slug}</link><pubDate>Thu, 12 Dec 2024 19:51:07 GMT</pubDate></item>`;
+    const posts = readFeed(feed(post('coming-soon', 'Coming soon') + post('mine', 'Mine')));
+    expect(posts.map((p) => p.title)).toEqual(['Mine']);
+  });
   it('refuses a page that is not a feed', () => {
     expect(() => readFeed('<html><body>Not found</body></html>')).toThrow('no list of posts');
   });
