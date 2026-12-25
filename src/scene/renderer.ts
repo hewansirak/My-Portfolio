@@ -41,6 +41,8 @@ export type Picture = {
   zone: Vec4;
   cap: number;
   orb: number;
+  /** 1 makes the light at the pointer white and quiet, 0 leaves it golden. */
+  pale: number;
   dots: Dots | null;
   t: number;
   fade: number;
@@ -524,6 +526,7 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
         uZz: Z,
         uDay: s.day,
         uGlow: s.glow,
+        uPale: s.pale,
         uNoon: s.noon,
         uT: s.t,
         uPage: s.even
@@ -581,6 +584,7 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
       uPond: pond ? 1 : 0,
       uZone: s.zone,
       uCap: s.cap,
+      uPale: s.pale,
     });
     bind(P.last, 'uC', 0, main.t);
     bind(P.last, 'uG', 1, blurB.t);
@@ -605,7 +609,13 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
     if (s.orb > 0.01) {
       const r = 190;
-      select(P.orb, { uRes: [W, H], uBox: [s.at[0] - r, s.at[1] - r, r * 2, r * 2], uOrb: s.orb, uSize: r });
+      select(P.orb, {
+        uRes: [W, H],
+        uBox: [s.at[0] - r, s.at[1] - r, r * 2, r * 2],
+        uOrb: s.orb,
+        uSize: r,
+        uPale: s.pale,
+      });
       quad();
     }
     if (s.dots && s.dots.n) {

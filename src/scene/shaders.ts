@@ -59,14 +59,14 @@ export const VS_WALL =
   HEAD + `layout(location=0) in vec2 a; out vec2 s; void main(){ s=a*2.-1.; gl_Position=vec4(s,.99999,1.); }`;
 export const FS_WALL =
   HEAD +
-  `in vec2 s; out vec4 o; uniform vec4 uLens,uPage; uniform vec3 uX,uYy,uZz; uniform float uDay,uGlow,uNoon,uT;` +
+  `in vec2 s; out vec4 o; uniform vec4 uLens,uPage; uniform vec3 uX,uYy,uZz; uniform float uDay,uGlow,uNoon,uT,uPale;` +
   TOOLS +
   LIGHT +
   `
 void main(){ vec3 d=uX*((s.x-uLens.z)/uLens.x)+uYy*((s.y-uLens.w)/uLens.y)-uZz; vec3 P=uE+d*((uDisc.z-uE.z)/d.z); vec2 q=P.xy-uDisc.xy; float r=length(q),R=uDisc.w,px=max(fwidth(r),1e-5),in_=clamp((R-r)/px+.5,0.,1.);
   vec3 l=uL-P; float d2=dot(l,l); l/=sqrt(d2); float at=uPow/(.42+d2*.50),far=length(P.xy-uL.xy),x=max(r-R,0.)/R;
   float mist=n2(P.xy*vec2(.42,.80)+vec2(uT*.020,3.))*.6+n2(P.xy*vec2(1.1,2.1)-vec2(uT*.030,1.))*.4;
-  float dusk=.150+.235*exp(-far*far*.080)+.10*exp(-far*1.4); dusk+=uGlow*(.40*exp(-x/.075)+.27*exp(-x/.36)+.20*exp(-x/1.15)); dusk*=(.985+.03*n2(P.xy*60.))*(1.+(mist-.5)*.55);
+  float dusk=.150+(.235*exp(-far*far*.080)+.10*exp(-far*1.4))*(1.-.35*uPale); dusk+=uGlow*(.40*exp(-x/.075)+.27*exp(-x/.36)+.20*exp(-x/1.15)); dusk*=(.985+.03*n2(P.xy*60.))*(1.+(mist-.5)*.55);
 // the same light as the calm pages: white at the pointer, pale gold far away
   float w=min(length(gl_FragCoord.xy-uPage.xy)*uPage.z+uPage.w,1.),noon=w<.26?mix(1.20,1.0,w/.26):w<.6?mix(1.0,.895,(w-.26)/.34):mix(.895,.76,(w-.6)/.4); noon-=.055*exp(-x/.16)*(1.-in_);
   float low=0.; if(in_>0.&&uDay<1.){ float grain=n2(P.xy*46.)*.6+n2(P.xy*113.)*.4,sh=shade(P,vec3(0.,0.,1.),1.); low=(.56+at*l.z*mix(.04,1.,sh)*1.62)*(.985+.03*grain); }
@@ -118,7 +118,7 @@ export const FS_RAYS =
 void main(){ vec2 d=(uLS*.5+.5-uv)*uStep; float j=h21(gl_FragCoord.xy)*.9,s=0.,w=0.; for(int i=0;i<14;i++){ float t=(float(i)+j)/14.,k=1.-t*.55; s+=texture(uC,uv+d*t).r*k; w+=k; } o=vec4(s/w,0.,0.,1.); }`;
 export const FS_LAST =
   HEAD +
-  `in vec2 uv; out vec4 o; uniform sampler2D uC,uG,uY; uniform vec2 uRes,uLS; uniform vec4 uZone; uniform float uT,uFade,uRay,uPond,uCap;` +
+  `in vec2 uv; out vec4 o; uniform sampler2D uC,uG,uY; uniform vec2 uRes,uLS; uniform vec4 uZone; uniform float uT,uFade,uRay,uPond,uCap,uPale;` +
   TOOLS +
   `
 vec3 gold(float t){ vec3 a=vec3(.043,.024,.011),b=vec3(.165,.094,.041),c=vec3(.376,.243,.118),d=vec3(.690,.460,.190),e=vec3(1.,.765,.302),f=vec3(.945,.816,.659),g=vec3(1.,.965,.900); vec3 k=mix(a,b,smoothstep(0.,.11,t)); k=mix(k,c,smoothstep(.09,.30,t)); k=mix(k,d,smoothstep(.28,.56,t)); k=mix(k,e,smoothstep(.52,.84,t)); vec3 p=mix(e,f,smoothstep(.86,1.18,t)); p=mix(p,g,smoothstep(1.2,1.9,t)); return mix(k,p,step(.86,t)); }
@@ -127,7 +127,7 @@ vec3 white(float t){ vec3 k=mix(vec3(.17,.095,.042),vec3(.46,.30,.155),smoothste
 void main(){ vec3 c=texture(uC,uv).rgb; if(uPond>.5) c.b=0.; float L=get(c.r)+texture(uG,uv).r*.5; vec2 v=uv-.5; float vg=smoothstep(.34,.86,length(v*vec2(1.,.92)))*(1.-c.g)*(1.-c.b);
 // it stays calm behind the words
   vec2 z=abs((vec2(uv.x,1.-uv.y)*uRes-uZone.xy)/max(uZone.zw,vec2(1.))); float in_=(1.-smoothstep(.62,1.30,pow(pow(z.x,3.)+pow(z.y,3.),.3333)))*(1.-c.b)*(1.-c.g); L=mix(L,uCap*(1.-exp(-L/uCap)),in_); L*=(1.-.30*vg)*uFade; float n=h21(gl_FragCoord.xy+fract(uT)*61.)-.5,n1=h21(gl_FragCoord.yx*1.37+fract(uT)*17.)-.5; L=max(L+n*.008*(.3+L),0.); vec3 k=mix(mix(gold(L),white(L),c.b),glow(L),clamp(c.g,0.,1.)*smoothstep(.45,.75,L));
-  if(uRay>.001){ vec2 q=(uv*2.-1.-uLS)*vec2(uRes.x/uRes.y,1.); float R=length(q),ray=texture(uY,uv).r*uRay*(1.-.30*vg)*uFade*(1.-.75*c.g*step(uPond,.5))*(1.-c.b)*(1.-.62*in_); vec2 dir=q/max(R,1e-3); float sh=n2(dir*2.6+vec2(uT*.030,4.))*.62+n2(dir*6.1-vec2(uT*.045,9.))*.38; ray*=mix(1.,.40+1.10*smoothstep(.22,.80,sh),smoothstep(.05,.60,R)); vec3 b=mix(vec3(1.,.600,.190),vec3(1.,.880,.640),smoothstep(.30,1.15,ray))*ray; k=1.-(1.-k)*(1.-min(b,vec3(.97))); }
+  if(uRay>.001){ vec2 q=(uv*2.-1.-uLS)*vec2(uRes.x/uRes.y,1.); float R=length(q),ray=texture(uY,uv).r*uRay*(1.-.30*vg)*uFade*(1.-.75*c.g*step(uPond,.5))*(1.-c.b)*(1.-.62*in_); vec2 dir=q/max(R,1e-3); float sh=n2(dir*2.6+vec2(uT*.030,4.))*.62+n2(dir*6.1-vec2(uT*.045,9.))*.38; ray*=mix(1.,.40+1.10*smoothstep(.22,.80,sh),smoothstep(.05,.60,R)); vec3 b=mix(vec3(1.,.600,.190),vec3(1.,.880,.640),smoothstep(.30,1.15,ray))*ray; b=mix(b,vec3(1.,.930,.810)*ray,uPale); k=1.-(1.-k)*(1.-min(b,vec3(.97))); }
   o=vec4(k+(n+n1)/255.,1.); }`;
 // the picture: its own colours, plus the light of the pointer falling on it from the side it comes from
 export const VS_ME =
@@ -141,7 +141,7 @@ void main(){ vec4 c=texture(uP,uv); if(c.a<.004) discard; vec3 n=normalize(textu
 // the point of light at the pointer
 export const FS_ORB =
   HEAD +
-  `in vec2 uv; out vec4 o; uniform float uOrb,uSize; void main(){ vec2 q=(uv*2.-1.)*uSize; float r=length(q),fall=1.-smoothstep(.62,1.,r/uSize); float w=exp(-r*r/16.)*1.0+.50*exp(-r*r/120.); vec3 c=vec3(1.,.97,.90)*w+vec3(1.,.765,.302)*(.34*exp(-r/17.)+.15*exp(-r/58.)); q=abs(q); c+=vec3(1.,.90,.66)*.42*(exp(-q.y*1.5)*exp(-q.x/15.)+exp(-q.x*1.5)*exp(-q.y/10.)); o=vec4(min(c*uOrb*fall,vec3(1.)),0.); }`;
+  `in vec2 uv; out vec4 o; uniform float uOrb,uSize,uPale; void main(){ vec2 q=(uv*2.-1.)*uSize; float r=length(q),fall=1.-smoothstep(.62,1.,r/uSize); float w=exp(-r*r/16.)*1.0+.50*exp(-r*r/120.); vec3 c=vec3(1.,.97,.90)*w*(1.-.30*uPale)+mix(vec3(1.,.765,.302),vec3(.80,.75,.66),uPale)*(.34*exp(-r/17.)+.15*exp(-r/58.)); q=abs(q); c+=mix(vec3(1.,.90,.66),vec3(1.,.97,.90),uPale)*(.42-.27*uPale)*(exp(-q.y*1.5)*exp(-q.x/15.)+exp(-q.x*1.5)*exp(-q.y/10.)); o=vec4(min(c*uOrb*fall,vec3(1.)),0.); }`;
 export const VS_DOT =
   HEAD +
   `layout(location=0) in vec4 a; out float v; uniform vec2 uRes; uniform float uDpr; void main(){ gl_Position=vec4(a.x/uRes.x*2.-1.,1.-a.y/uRes.y*2.,0.,1.); gl_PointSize=max(a.z*uDpr,1.); v=a.w; }`;
