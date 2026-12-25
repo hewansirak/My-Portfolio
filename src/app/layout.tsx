@@ -39,6 +39,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const name = `${about.name} ${about.lastName}`.trim();
   return {
     metadataBase: siteUrl,
+    // the same pages also open on the vercel.app address, so searches are told which one counts
+    alternates: { canonical: './' },
     title: { default: name, template: `%s, ${name}` },
     description: about.bio,
     openGraph: { type: 'website', siteName: name },
