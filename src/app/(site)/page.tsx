@@ -147,6 +147,12 @@ export default async function Home() {
           />
           <div className="words">
             <h1 className="gilt">{about.name}</h1>
+            {(about.nameAmharic || about.nameChinese) && (
+              <p className="names gilt">
+                {about.nameAmharic && <span lang="am">{about.nameAmharic}</span>}
+                {about.nameChinese && <span lang="zh">{about.nameChinese}</span>}
+              </p>
+            )}
             <Bio text={about.bio} link={about.bioLink} />
           </div>
         </section>

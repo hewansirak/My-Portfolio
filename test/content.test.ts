@@ -10,6 +10,11 @@ describe('content', () => {
   it('starts with text that the dashboard can save', () => {
     expect(contentSchema.parse(defaultContent)).toEqual(defaultContent);
   });
+  it('still reads a save from before the Amharic and Chinese names', () => {
+    const { nameAmharic, nameChinese, ...about } = defaultContent.about;
+    const saved = contentSchema.parse({ ...defaultContent, about });
+    expect(saved.about).toMatchObject({ nameAmharic, nameChinese });
+  });
   it('knows every README the site starts with', () => {
     expect(defaultContent.projects.filter((p) => p.seen.title || p.seen.about)).toHaveLength(13);
   });

@@ -33,6 +33,22 @@ export function About({ content: { about, look }, change }: Panel) {
             onChange={(lastName) => set({ lastName })}
           />
         </div>
+        <div className={css.pair}>
+          <Text
+            label="Name in Amharic"
+            help="Shown under your name. Empty leaves it out"
+            value={about.nameAmharic}
+            max={40}
+            onChange={(nameAmharic) => set({ nameAmharic })}
+          />
+          <Text
+            label="Name in Chinese"
+            help="Empty leaves it out"
+            value={about.nameChinese}
+            max={40}
+            onChange={(nameChinese) => set({ nameChinese })}
+          />
+        </div>
         <Area label="About you" value={about.bio} max={700} onChange={(bio) => set({ bio })} />
         <Text
           label="Words that lead to the contact page"

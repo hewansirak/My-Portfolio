@@ -55,6 +55,9 @@ export const contentSchema = z.object({
   about: z.object({
     name: line(60).min(1, 'Your name is missing'),
     lastName: line(60),
+    /** The same name in other scripts. The defaults keep earlier saves readable. */
+    nameAmharic: line(40).default('ሔዋን'),
+    nameChinese: line(40).default('夏娃'),
     bio: line(700),
     bioLink: line(120),
     email: z.union([z.literal(''), z.email('This is not an email address')]),

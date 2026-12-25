@@ -17,6 +17,23 @@ const sans = localFont({
   fallback: ['system-ui', 'sans-serif'],
 });
 
+// only fetched when the name is shown in these scripts
+const ethiopic = localFont({
+  src: '../fonts/noto-serif-ethiopic.woff2',
+  variable: '--font-ethiopic',
+  weight: '600',
+  preload: false,
+  adjustFontFallback: false,
+});
+/** Holds the characters names like this are written with. Others come from the visitor's device. */
+const chinese = localFont({
+  src: '../fonts/noto-serif-sc-names.woff2',
+  variable: '--font-chinese',
+  weight: '600',
+  preload: false,
+  adjustFontFallback: false,
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const { about } = await getSite();
   const name = `${about.name} ${about.lastName}`.trim();
@@ -32,7 +49,11 @@ export const viewport: Viewport = { themeColor: '#1c1008' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`} data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      className={[serif, sans, ethiopic, chinese].map((font) => font.variable).join(' ')}
+      data-scroll-behavior="smooth"
+    >
       <body>{children}</body>
     </html>
   );

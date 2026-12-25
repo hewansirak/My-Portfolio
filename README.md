@@ -53,4 +53,4 @@ npm test
 npm run build
 ```
 
-The fonts are Cormorant Upright and Instrument Sans, both under the SIL Open Font License.
+The fonts are Cormorant Upright, Instrument Sans, Noto Serif Ethiopic and Noto Serif SC, all under the SIL Open Font License.
