@@ -199,6 +199,27 @@ export default async function Home() {
             </p>
           </section>
         )}
+        <section id="contact">
+          <div>
+            <h2>{about.contactTitle || 'Contact'}</h2>
+            <div>
+              {about.email && (
+                <p>
+                  <a className="mail" href={`mailto:${about.email}`}>
+                    {about.email}
+                  </a>
+                </p>
+              )}
+              <p className="go">
+                {about.links.map(({ id, label, url }) => (
+                  <a key={id} href={url} rel="me">
+                    {label}
+                  </a>
+                ))}
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );
