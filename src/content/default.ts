@@ -48,8 +48,7 @@ export const defaultContent: Content = {
     nameChinese: '夏娃',
     bio: 'I am a Software/AI Engineer. My interests are: AI Governance, AI policy research, Responsible AI and System Design. I am also excited about Algorithmic Problems. Let’s build something meaningful!',
     bioLink: 'Let’s build something meaningful!',
-    // set in the dashboard, under About
-    email: '',
+    email: 'hewansg@gmail.com',
     links: [
       { id: 'github', label: 'GitHub', url: 'https://github.com/hewansirak' },
       { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/hewan-sirak/' },
