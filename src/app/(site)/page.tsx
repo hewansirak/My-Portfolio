@@ -162,7 +162,7 @@ export default async function Home() {
       </div>
       <div className="calm">
         {more.length > 0 && <MoreWork projects={more} id={favourites.length ? 'more' : 'work'} />}
-        {jobs.length > 0 && <Experience jobs={jobs} thisMonth={site.thisMonth} />}
+        {jobs.length > 0 && <Experience jobs={jobs} />}
         <Rows id="education" title="Education" rows={site.education} />
         <Rows id="courses" title="Courses" rows={site.courses} pairs />
         <Rows id="community" title="Community" rows={site.community} />

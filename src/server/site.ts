@@ -81,7 +81,6 @@ export async function getSite() {
       start: e.from ? monthCount(e.from) : null,
       end: monthCount(e.now || !e.to ? today : e.to, true) + 1,
     })),
-    thisMonth: monthCount(today),
     education: dated(content.education),
     courses: dated(content.courses),
     community: dated(content.community),
