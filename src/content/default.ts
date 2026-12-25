@@ -314,5 +314,5 @@ export const defaultContent: Content = {
       items: 'Docker, AWS, GCP, Terraform, Ansible, Jenkins, Git, Figma',
     },
   ],
-  sources: { github: 'hewansirak', substack: 'hewansirak.substack.com', ignored: [] },
+  sources: { github: 'hewansirak', substack: 'hewansirak.substack.com, hewans.substack.com', ignored: [] },
 };

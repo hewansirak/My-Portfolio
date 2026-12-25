@@ -17,10 +17,10 @@ export default async function Blog() {
           <h1>Blog</h1>
           {posts.length ? (
             <ul className="posts">
-              {posts.map(({ slug, title, about }, i) => (
+              {posts.map(({ slug, title, about, cover }, i) => (
                 <li key={slug}>
                   <Link href={`/blog/${slug}`}>
-                    <Cover title={title} kind={kinds[i]} />
+                    <Cover title={title} kind={kinds[i]} picture={cover} />
                     <span className="body">
                       <b>{title}</b>
                       <span>{about}</span>

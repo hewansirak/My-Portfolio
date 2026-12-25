@@ -4,7 +4,15 @@ import { XMLParser } from 'fast-xml-parser';
 import sanitizeHtml from 'sanitize-html';
 import { clip, decode } from './readme';
 
-export type Post = { slug: string; title: string; about: string; url: string; date: string; html: string };
+export type Post = {
+  slug: string;
+  title: string;
+  about: string;
+  url: string;
+  date: string;
+  html: string;
+  cover: string;
+};
 export type Blog = { feed: string; posts: Post[] };
 
 /** Finds the feed from whatever was pasted: a name, the home page or a post. */
@@ -94,11 +102,35 @@ const clean = (html: string) =>
     nonTextTags: ['style', 'script', 'textarea', 'option', 'noscript', 'button', 'form', 'svg'],
   });
 
-type Item = Record<'title' | 'link' | 'description' | 'pubDate' | 'content:encoded', string | undefined>;
+type Item = Record<'title' | 'link' | 'description' | 'pubDate' | 'content:encoded', string | undefined> & {
+  enclosure?: { '@_url'?: string };
+};
+
+/** The picture chosen for a post. Without one, Substack sends the small logo of the publication, which is left out. */
+function readCover(item: Item) {
+  const url = String(item.enclosure?.['@_url'] ?? '');
+  if (!url.startsWith('https://') || !URL.canParse(url)) return '';
+  const width = /_(\d+)x\d+\.\w+$/.exec(url)?.[1];
+  if ((width && +width < 400) || /\/w_256,/.test(url)) return '';
+  // Substack scales pictures itself
+  return url.replace(/(\/image\/fetch\/\$s_![\w-]+!,)(?!w_)/, '$1w_1200,c_limit,');
+}
+
+/** The cover stands above the text, so it is not repeated inside it. */
+function withoutCover(html: string, cover: string) {
+  const file = cover.split(/\/|%2F/).pop();
+  if (!file) return html;
+  let found = false;
+  return html.replace(/<figure>(?:(?!<\/figure>)[\s\S])*<\/figure>/g, (figure) => {
+    if (found || !figure.includes(file) || figure.includes('<figcaption>')) return figure;
+    found = true;
+    return '';
+  });
+}
 
 export function readFeed(xml: string): Post[] {
   const parser = new XMLParser({
-    ignoreAttributes: true,
+    ignoreAttributes: (name) => name !== 'url',
     parseTagValue: false,
     processEntities: true,
     isArray: (name) => name === 'item',
@@ -120,33 +152,59 @@ export function readFeed(xml: string): Post[] {
     // Substack writes this one itself when a publication is made
     if (!slug || (slug === 'coming-soon' && title === 'Coming soon')) continue;
     const about = decode(sanitizeHtml(String(item.description ?? ''), { allowedTags: [] })).trim();
+    const cover = readCover(item);
     posts.push({
       slug,
       title,
       about: clip(about, 220),
       url,
       date: date.toISOString(),
-      html: clean(String(item['content:encoded'] ?? '')),
+      html: withoutCover(clean(String(item['content:encoded'] ?? '')), cover),
+      cover,
     });
   }
   return posts;
 }
 
-export async function loadBlog(address: string, before: Blog | null): Promise<Blog> {
-  const feed = feedAddress(address);
-  if (!feed) return { feed, posts: [] };
+/** One address, or several with a comma or a space between them. */
+export const feedAddresses = (pasted: string) => [
+  ...new Set(
+    pasted
+      .split(/[\s,]+/)
+      .map(feedAddress)
+      .filter(Boolean),
+  ),
+];
+
+async function loadFeed(feed: string, before: Post[]) {
   const answer = await fetch(feed, {
     headers: { Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.5' },
     cache: 'no-store',
     signal: AbortSignal.timeout(20000),
   });
-  if (answer.status === 404) throw new Error('There is no Substack at this address.');
+  if (answer.status === 404) throw new Error(`There is no Substack at ${new URL(feed).hostname}.`);
   if (!answer.ok)
     throw new Error(`Substack did not answer (${answer.status}). The site tries again within an hour.`);
   const fresh = readFeed(await answer.text());
   // the feed only holds the newest posts, so older ones are kept from earlier
   const oldest = fresh.at(-1)?.date ?? '';
-  const older =
-    before?.feed === feed && fresh.length >= 20 ? before.posts.filter((p) => p.date < oldest) : [];
-  return { feed, posts: [...fresh, ...older].sort((a, b) => b.date.localeCompare(a.date)) };
+  return [...fresh, ...(fresh.length >= 20 ? before.filter((p) => p.date < oldest) : [])];
+}
+
+export async function loadBlog(address: string, before: Blog | null): Promise<Blog> {
+  const feeds = feedAddresses(address);
+  const earlier = (feed: string) =>
+    before?.posts.filter((p) => new URL(p.url).host === new URL(feed).host) ?? [];
+  const answers = await Promise.allSettled(feeds.map((feed) => loadFeed(feed, earlier(feed))));
+  const failed = answers.find((a) => a.status === 'rejected');
+  if (failed && !answers.some((a) => a.status === 'fulfilled')) throw failed.reason;
+  // one Substack that does not answer keeps its earlier posts and does not hide the other
+  const posts = answers.flatMap((a, i) => (a.status === 'fulfilled' ? a.value : earlier(feeds[i])));
+  const taken = new Set<string>();
+  return {
+    feed: feeds.join(' '),
+    posts: posts
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .filter((p) => !taken.has(p.slug) && taken.add(p.slug)),
+  };
 }

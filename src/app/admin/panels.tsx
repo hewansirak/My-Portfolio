@@ -455,8 +455,7 @@ export function Blog({
       <div className={css.form}>
         <Text
           label="Your Substack"
-          type="url"
-          help="Paste its address, for example yourname.substack.com. New posts then show up by themselves."
+          help="Paste its address, for example yourname.substack.com. New posts then show up by themselves. Write a comma between two addresses."
           value={sources.substack}
           onChange={(substack) => set({ substack })}
         />

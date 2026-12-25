@@ -186,10 +186,10 @@ export default async function Home() {
           <section id="posts">
             <h2>From My Blog</h2>
             <ul className="three">
-              {posts.slice(0, 3).map(({ slug, title }, i) => (
+              {posts.slice(0, 3).map(({ slug, title, cover }, i) => (
                 <li key={slug}>
                   <Link href={`/blog/${slug}`}>
-                    <Cover title={title} kind={kinds[i]} />
+                    <Cover title={title} kind={kinds[i]} picture={cover} />
                     <b>{title}</b>
                   </Link>
                 </li>

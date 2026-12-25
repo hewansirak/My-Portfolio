@@ -28,9 +28,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await find(params);
   if (!found) return { title: 'Blog' };
-  const { title, about, url } = found.post;
+  const { title, about, url, cover } = found.post;
   // the original stays on Substack, and search engines are told so
-  return { title, description: about, alternates: { canonical: url }, openGraph: { type: 'article', title } };
+  return {
+    title,
+    description: about,
+    alternates: { canonical: url },
+    openGraph: { type: 'article', title, ...(cover && { images: cover }) },
+  };
 }
 
 async function Article({ params }: Props) {
@@ -50,7 +55,7 @@ async function Article({ params }: Props) {
       </p>
       <h1>{post.title}</h1>
       {post.about && <p className="lead">{post.about}</p>}
-      <Cover title={post.title} kind={kind} className="wide" />
+      <Cover title={post.title} kind={kind} picture={post.cover} className="wide" />
       {/* cleaned in src/server/substack.ts */}
       <div className="text" dangerouslySetInnerHTML={{ __html: post.html }} />
       <p className="origin">

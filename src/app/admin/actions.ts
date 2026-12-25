@@ -10,7 +10,7 @@ import { readContent, readHistory, readVersion, writeContent } from '@/server/co
 import { readFacts } from '@/server/github';
 import { SITE } from '@/server/site';
 import { canSave, store } from '@/server/store';
-import { feedAddress } from '@/server/substack';
+import { feedAddresses } from '@/server/substack';
 
 export async function signIn(_: string, form: FormData) {
   const problem = await signInWith(String(form.get('password') ?? ''));
@@ -58,7 +58,7 @@ export async function save(given: Content, basedOn: string): Promise<SaveResult>
   if (error)
     return { ok: false, problems: error.issues.slice(0, 6).map((i) => explain(given, i.path, i.message)) };
   try {
-    feedAddress(data.sources.substack);
+    feedAddresses(data.sources.substack);
   } catch (e) {
     return { ok: false, problems: [`Blog: ${(e as Error).message}`] };
   }

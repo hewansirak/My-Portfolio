@@ -150,8 +150,26 @@ function art(id: string, title: string, kind?: number): ReactNode {
   }
 }
 
-export function Cover({ title, kind, className = '' }: { title: string; kind?: number; className?: string }) {
+export function Cover({
+  title,
+  kind,
+  picture,
+  className = '',
+}: {
+  title: string;
+  kind?: number;
+  /** The cover chosen on Substack. It takes the place of the sun. */
+  picture?: string;
+  className?: string;
+}) {
   const id = useId();
+  if (picture)
+    return (
+      <span className={`sheet photo ${className}`.trim()}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={picture} alt="" width={1200} height={800} loading="lazy" referrerPolicy="no-referrer" />
+      </span>
+    );
   return (
     <span className={`sheet ${className}`.trim()}>
       <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
