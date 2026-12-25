@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Cover, coverKinds } from '@/components/cover';
 import { Experience } from '@/components/experience';
+import { Mail } from '@/components/mail';
 import { OnPage } from '@/components/stage';
 import { getSite, type Site } from '@/server/site';
 
@@ -203,13 +204,7 @@ export default async function Home() {
           <div>
             <h2>{about.contactTitle || 'Contact'}</h2>
             <div>
-              {about.email && (
-                <p>
-                  <a className="mail" href={`mailto:${about.email}`}>
-                    {about.email}
-                  </a>
-                </p>
-              )}
+              {about.email && <Mail email={about.email} />}
               <p className="go">
                 {about.links.map(({ id, label, url }) => (
                   <a key={id} href={url} rel="me">

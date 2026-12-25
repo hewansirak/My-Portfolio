@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Mail } from '@/components/mail';
 import { OnPage } from '@/components/stage';
 import { getSite } from '@/server/site';
 
@@ -12,13 +13,7 @@ export default async function Contact() {
       <section className="scene end">
         <div className="words">
           <h1 className="gilt">{about.contactTitle || 'Contact'}</h1>
-          {about.email && (
-            <p>
-              <a className="mail" href={`mailto:${about.email}`}>
-                {about.email}
-              </a>
-            </p>
-          )}
+          {about.email && <Mail email={about.email} />}
           <p className="go">
             {about.links.map(({ id, label, url }) => (
               <a key={id} href={url} rel="me">

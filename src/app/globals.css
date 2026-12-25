@@ -356,6 +356,15 @@ body:not([data-page]):has(.film.white) .top {
   min-height: 44px;
   font-size: clamp(20px, 1.9vw, 27px);
 }
+.mailed:not(:empty) {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.mailed a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .end .go {
   margin-top: 4px;
 }
