@@ -257,7 +257,7 @@ export function createEngine(options: Options) {
       pb: place(i + 1),
       day,
       glow: 0.8 * day * smooth(0, 0.8, rise),
-      dim: 0.86,
+      dim: 0.87,
       disc: [0, PLATE.y, PLATE.z, PLATE.r],
       high: [clamp(((x - cx) / R) * 0.22, -0.34, 0.34), clamp(((cy - y) / R) * 0.22, -0.34, 0.34)],
       at: [x, y],

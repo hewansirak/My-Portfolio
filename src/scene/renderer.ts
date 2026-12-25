@@ -44,7 +44,7 @@ export type Picture = {
   orb: number;
   tiny: boolean;
   spot: [number, number];
-  /** How bright the front of the sun is. */
+  /** How bright the sun and its glow are. */
   dim: number;
   dots: Dots | null;
   t: number;
@@ -529,7 +529,6 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
         uZz: Z,
         uDay: s.day,
         uGlow: s.glow,
-        uDim: s.dim,
         uNoon: s.noon,
         uT: s.t,
         uPage: s.even
@@ -587,6 +586,7 @@ export function createRenderer(cv: HTMLCanvasElement, gl: WebGL2RenderingContext
       uPond: pond ? 1 : 0,
       uZone: s.zone,
       uCap: s.cap,
+      uDim: s.dim,
     });
     bind(P.last, 'uC', 0, main.t);
     bind(P.last, 'uG', 1, blurB.t);
